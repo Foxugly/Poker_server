@@ -14,7 +14,7 @@ ruff check .                               # ruff==0.17.6, as in CI
 
 ## Admin 2FA
 
-`/admin/` requires a TOTP second factor for **every** staff account (django-otp 1.7.5 + qrcode 8.2,
+`/admin/` requires a TOTP second factor for **every** staff account (django-otp 1.8.0 + qrcode 8.2,
 app `admin_2fa/`, fleet reference implementation). API/JWT users see nothing of it.
 
 - **Wiring**: `"admin_2fa.apps.OTPAdminConfig"` *replaces* `"django.contrib.admin"` (it makes
