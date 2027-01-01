@@ -5,16 +5,18 @@ After=network.target poker-env-fetch.service redis-server.service
 Requires=poker-env-fetch.service
 
 [Service]
-User=django
-Group=www-data
+User=poker
+Group=poker
 UMask=0027
-WorkingDirectory=/var/www/django_websites/Poker_server
+WorkingDirectory=/srv/poker/Poker_server
+Environment=STATIC_ROOT=/srv/poker/static
+Environment=MEDIA_ROOT_DIR=/srv/poker/media
 EnvironmentFile=/run/poker/.env
 # Daphne (not gunicorn): Channels needs an ASGI server. Binds localhost:8006
 # (§3.4); nginx proxies HTTP + upgrades /ws/ to it (deploy/nginx/poker-api.conf).
-ExecStart=/var/www/django_websites/Poker_server/.venv/bin/daphne -b 127.0.0.1 -p 8006 config.asgi:application
+ExecStart=/srv/poker/Poker_server/.venv/bin/daphne -b 127.0.0.1 -p 8006 config.asgi:application
 # Hardening (OPERATIONS.md §3.22): no privilege escalation, private /tmp, read-only
-# system (/usr, /boot, /etc). Never ProtectSystem=strict: /var/www (media, beat schedule)
+# system (/usr, /boot, /etc). Never ProtectSystem=strict: /srv
 # must stay writable.
 NoNewPrivileges=yes
 PrivateTmp=yes

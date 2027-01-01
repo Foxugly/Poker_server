@@ -30,9 +30,9 @@ app `admin_2fa/`, fleet reference implementation). API/JWT users see nothing of 
 - **Lost phone / locked out** (on the box, as the app's own unit would run it):
 
   ```bash
-  sudo systemd-run --wait --pipe --quiet --uid=django --gid=www-data \
-    -p EnvironmentFile=/run/poker/.env -p WorkingDirectory=/var/www/django_websites/Poker_server \
-    /var/www/django_websites/Poker_server/.venv/bin/python manage.py admin_2fa_reset <email>
+  sudo systemd-run --wait --pipe --quiet --uid=poker --gid=poker \
+    -p EnvironmentFile=/run/poker/.env -p WorkingDirectory=/srv/poker/Poker_server \
+    /srv/poker/Poker_server/.venv/bin/python manage.py admin_2fa_reset <email>
   ```
 
   deletes the user's devices (re-enrolment at the next admin login); `--unlock` only clears the delay.
