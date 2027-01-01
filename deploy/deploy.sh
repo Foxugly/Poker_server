@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Delegation Poker — Deployment script (runs as 'django' via OIDC->SSM).
-#   /var/www/django_websites/Poker_server/deploy/deploy.sh
+# Delegation Poker — Deployment script (runs as 'poker' via OIDC->SSM).
+#   /srv/poker/Poker_server/deploy/deploy.sh
 # =============================================================================
 set -euo pipefail
 umask 027   # new dirs 750 / files 640 from git/pip/collectstatic (§3.1/§3.2)
 
-APP_DIR="/var/www/django_websites/Poker_server"
+APP_DIR="/srv/poker/Poker_server"
 VENV="$APP_DIR/.venv"
+
+export STATIC_ROOT=/srv/poker/static MEDIA_ROOT_DIR=/srv/poker/media
 
 cd "$APP_DIR"
 
@@ -68,15 +70,8 @@ echo ">>> Seeding the standard Delegation Poker deck (idempotent)..."
 "$VENV/bin/python" manage.py seed_delegation_deck || true
 
 echo ">>> Normalizing permissions (dirs 750 / files 640, no o-rwx, no g-w)..."
-chown -R django:www-data "$APP_DIR"
+chown -R poker:poker "$APP_DIR"
 chmod -R g-w,o-rwx "$APP_DIR"
 
-# poker-env-fetch is intentionally NOT restarted here (a code deploy keeps the
-# env already in /run/poker/.env). To pick up changed SSM values:
-#   sudo systemctl restart poker-env-fetch && sudo systemctl restart poker-asgi poker-celery poker-celery-beat
-echo ">>> Restarting services..."
-sudo /bin/systemctl restart poker-asgi
-sudo /bin/systemctl restart poker-celery
-sudo /bin/systemctl restart poker-celery-beat
-
-echo ">>> Deploy complete."
+# No sudo: root restarts the services right after (.github/workflows/deploy.yml).
+echo ">>> Code ready."
